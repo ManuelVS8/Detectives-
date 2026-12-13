@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Detectives Siurot</title>
+<meta name="theme-color" content="#4527c9">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="iconos/favicon-64.png">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<style>
+@font-face{font-family:Fredoka;font-weight:400 500;src:url(fuentes/fredoka-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fredoka;font-weight:600 700;src:url(fuentes/fredoka-700.woff2) format("woff2");font-display:swap}
+:root{--ink:#1f1b4d;--ink2:#5b5788;--linea:#e7e3ff;--pri:#6d4aff;--priD:#4527c9;--ok:#22c55e;--okD:#15803d;--bad:#f43f5e;--oro:#fbbf24;--oroD:#d97706;--sombra:0 10px 30px rgba(31,27,77,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:Fredoka,'Trebuchet MS',system-ui,sans-serif;font-weight:500;color:var(--ink);background:#cdb8ff;overflow-x:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#cielo{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#5aaeff,#cdb6ff 78%)}
+#cielo i{position:absolute;left:-260px;width:180px;height:52px;border-radius:60px;background:#fff;opacity:.85;animation:nube 60s linear infinite}
+#cielo i:before,#cielo i:after{content:"";position:absolute;border-radius:50%;background:#fff;width:80px;height:80px;left:24px;top:-38px}
+#cielo i:after{width:60px;height:60px;left:92px;top:-26px}
+@keyframes nube{to{transform:translateX(calc(100vw + 520px))}}
+#cielo svg{position:absolute;bottom:0;left:0;width:100%;height:30vh}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+svg{display:block}
+h1,h2{margin:0;font-weight:700}
+#app{max-width:1500px;margin:0 auto;padding:10px max(10px,env(safe-area-inset-right)) 14px max(10px,env(safe-area-inset-left))}
+.b{background:#fff;border-radius:16px;padding:9px 16px;font-weight:700;box-shadow:0 5px 0 rgba(31,27,77,.22);min-height:44px}
+.b:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(31,27,77,.22)}
+.b.pri{background:var(--pri);color:#fff}
+.b.ok{background:var(--ok);color:#fff;font-size:1.25rem}
+.b:disabled{opacity:.45;cursor:default}
+.barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.barra .hueco{flex:1}
+.langs{display:flex;gap:4px;background:rgba(255,255,255,.6);padding:4px;border-radius:16px}
+.langs button{background:none;border-radius:12px;padding:6px 11px;font-weight:700;min-height:38px}
+.langs button[aria-pressed=true]{background:var(--priD);color:#fff}
+.chip{background:#fff;border-radius:14px;padding:8px 13px;font-weight:700}
+/* inicio */
+.portada{text-align:center;margin:4px 0 14px}
+.portada img{width:76px;height:76px;object-fit:contain;margin:0 auto 4px;display:block}
+.portada h1{font-size:clamp(2rem,6vw,3.4rem);color:#fff;text-shadow:0 5px 0 var(--priD)}
+.niveles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:920px;margin:0 auto}
+.nivel{background:#fff;border-radius:24px;padding:12px;box-shadow:var(--sombra),inset 0 -7px 0 var(--col);display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .15s}
+.nivel:hover{transform:translateY(-4px)}
+.nivel svg{width:84px;height:100px}
+.nivel b{font-size:1.25rem}
+.nivel span{color:var(--ink2)}
+@media(max-width:640px){.niveles{grid-template-columns:repeat(2,1fr);gap:10px}}
+@media(orientation:landscape) and (max-height:520px){.portada img{display:none}.niveles{grid-template-columns:repeat(6,1fr);gap:8px;max-width:none}.nivel svg{width:60px;height:72px}.nivel b{font-size:1rem}}
+/* juego */
+.juego{display:grid;grid-template-columns:minmax(280px,34%) 1fr;gap:12px;align-items:start}
+.panel{background:#fff;border-radius:22px;padding:12px;box-shadow:var(--sombra)}
+.caso h2{font-size:1.2rem;color:var(--priD)}
+.historia{margin:5px 0 10px;line-height:1.35}
+.fila{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.voz{flex:none;width:40px;height:40px;border-radius:50%;background:#ede9ff;display:grid;place-items:center}
+.voz svg{width:22px;height:22px;fill:var(--priD)}
+.voz.suena{background:var(--oro)}
+.pistas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.pistas li{display:flex;align-items:center;gap:8px;background:#f5f3ff;border:3px solid transparent;border-radius:16px;padding:6px 7px}
+.pistas li.mal{border-color:var(--bad);background:#fff0f3}
+.pistas li.mentira{opacity:.5;text-decoration:line-through}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700}
+.pistas .txt{flex:1;line-height:1.25}
+.picto{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap;direction:ltr}
+.picto svg{width:46px;height:46px}
+.aviso{background:#fff4d6;border:2px dashed var(--oroD);border-radius:14px;padding:6px 8px;margin-bottom:8px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.acciones{display:flex;gap:8px;margin-top:10px}
+.acciones .ok{flex:1}
+.sosp{display:grid;gap:8px;grid-template-columns:repeat(var(--cols,4),1fr);justify-content:center;align-content:start}
+.mon{position:relative;background:#fff;border-radius:18px;padding:3px;box-shadow:0 5px 0 rgba(31,27,77,.2);aspect-ratio:5/6;min-width:0;transition:transform .12s}
+.mon>svg{width:100%;height:100%}
+.mon:hover{transform:translateY(-3px)}
+.mon.fuera{background:#d9d6ea}
+.mon.fuera>svg{filter:grayscale(.75);opacity:.4}
+.mon.fuera:after{content:"";position:absolute;inset:12%;background:linear-gradient(45deg,transparent 45%,var(--bad) 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,var(--bad) 45% 55%,transparent 55%)}
+.mon.tiembla{animation:tiembla .5s 2}
+@keyframes tiembla{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@media(orientation:portrait),(max-width:599px){
+ .juego{grid-template-columns:1fr}
+ .sosp{grid-template-columns:repeat(var(--cols,4),1fr)}
+ .acciones{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:3;background:#fff;border-radius:22px;padding:8px 8px 10px;box-shadow:var(--sombra);margin:0 auto;max-width:620px}
+ .juego{padding-bottom:84px}
+}
+@media(max-width:480px){.barra{gap:5px}.barra .chip{padding:6px 8px}.barra .b{padding:6px 11px}.barra .langs button{padding:6px 7px}.juego-barra .nivel-chip{display:none}}
+@media(orientation:landscape) and (max-height:500px){
+ .barra{margin-bottom:6px}.barra .b,.barra .chip,.langs button{min-height:34px;padding-top:4px;padding-bottom:4px}
+ .juego .panel{font-size:.85rem;padding:8px;max-height:calc(100dvh - 62px)}.historia{margin:2px 0 5px}.voz{width:30px;height:30px}.voz svg{width:17px;height:17px}
+ .pistas{gap:4px}.pistas li{padding:2px 4px}.num{width:22px;height:22px}.picto svg{width:28px;height:28px}.aviso{padding:2px 6px;margin-bottom:4px}
+ .juego .acciones .b{min-height:36px;padding-top:4px;padding-bottom:4px;font-size:1rem}
+}
+@media(orientation:landscape) and (min-width:600px){
+ .juego .panel{max-height:calc(100dvh - 76px);overflow:auto}
+ .juego .acciones{position:sticky;bottom:-12px;background:#fff;padding:8px 0 10px;margin-bottom:-12px}
+}
+[dir=rtl] .txt,[dir=rtl].historia,[dir=rtl] h2{font-size:1.15em;line-height:1.6}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(31,27,77,.6);display:none;place-items:center;padding:14px;z-index:10}
+#modal.on{display:grid}
+.caja{background:#fff;border-radius:26px;padding:18px;width:min(440px,100%);max-height:92dvh;overflow:auto;text-align:center;box-shadow:var(--sombra);animation:entra .3s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes entra{from{opacity:0;transform:scale(.8)}}
+.caja svg.grande{width:130px;height:156px;margin:6px auto}
+.caja p{margin:10px 0;line-height:1.4}
+.caja .acc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.estrellas{font-size:2.6rem;color:var(--oro);letter-spacing:6px}
+.confeti{position:fixed;top:-20px;width:10px;height:16px;z-index:11;pointer-events:none;animation:cae linear forwards}
+@keyframes cae{to{transform:translateY(108vh) rotate(720deg)}}
+.diag{text-align:left;font-size:.95rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="cielo"><i style="top:9%"></i><i style="top:30%;animation-delay:-25s"></i><i style="top:55%;animation-delay:-45s"></i>
+<svg viewBox="0 0 100 30" preserveAspectRatio="none"><path fill="#a7ebc0" d="M0 14Q22 0 48 13T100 9V30H0Z"/><path fill="#6fd59a" d="M0 22Q28 8 58 21T100 18V30H0Z"/><path fill="#45b97c" d="M0 28Q35 17 70 27T100 25V30H0Z"/></svg></div>
+<main id="app"></main>
+<div id="modal"></div>
+<script>
+const D={"P":[{"id":"cs0","t":"cs","a":[0],"x":["Es verde.","It is green.","لُونُو خْضَرْ."]},{"id":"cn0","t":"cn","a":[0],"x":["No es verde.","It is not green.","لُونُو ماشِي خْضَرْ."]},{"id":"cs1","t":"cs","a":[1],"x":["Es azul.","It is blue.","لُونُو زْرَقْ."]},{"id":"cn1","t":"cn","a":[1],"x":["No es azul.","It is not blue.","لُونُو ماشِي زْرَقْ."]},{"id":"cs2","t":"cs","a":[2],"x":["Es rojo.","It is red.","لُونُو حْمَرْ."]},{"id":"cn2","t":"cn","a":[2],"x":["No es rojo.","It is not red.","لُونُو ماشِي حْمَرْ."]},{"id":"cs3","t":"cs","a":[3],"x":["Es amarillo.","It is yellow.","لُونُو صْفَرْ."]},{"id":"cn3","t":"cn","a":[3],"x":["No es amarillo.","It is not yellow.","لُونُو ماشِي صْفَرْ."]},{"id":"cs4","t":"cs","a":[4],"x":["Es morado.","It is purple.","لُونُو مُوفْ."]},{"id":"cn4","t":"cn","a":[4],"x":["No es morado.","It is not purple.","لُونُو ماشِي مُوفْ."]},{"id":"cs5","t":"cs","a":[5],"x":["Es naranja.","It is orange.","لُونُو لِيمُونِي."]},{"id":"cn5","t":"cn","a":[5],"x":["No es naranja.","It is not orange.","لُونُو ماشِي لِيمُونِي."]},{"id":"co01","t":"co","a":[0,1],"x":["Es verde o azul.","It is green or blue.","لُونُو خْضَرْ وْلّا زْرَقْ."]},{"id":"cx01","t":"cx","a":[0,1],"x":["No es ni verde ni azul.","It is neither green nor blue.","لُونُو ماشِي خْضَرْ وْ ماشِي زْرَقْ."]},{"id":"co02","t":"co","a":[0,2],"x":["Es verde o rojo.","It is green or red.","لُونُو خْضَرْ وْلّا حْمَرْ."]},{"id":"cx02","t":"cx","a":[0,2],"x":["No es ni verde ni rojo.","It is neither green nor red.","لُونُو ماشِي خْضَرْ وْ ماشِي حْمَرْ."]},{"id":"co03","t":"co","a":[0,3],"x":["Es verde o amarillo.","It is green or yellow.","لُونُو خْضَرْ وْلّا صْفَرْ."]},{"id":"cx03","t":"cx","a":[0,3],"x":["No es ni verde ni amarillo.","It is neither green nor yellow.","لُونُو ماشِي خْضَرْ وْ ماشِي صْفَرْ."]},{"id":"co04","t":"co","a":[0,4],"x":["Es verde o morado.","It is green or purple.","لُونُو خْضَرْ وْلّا مُوفْ."]},{"id":"cx04","t":"cx","a":[0,4],"x":["No es ni verde ni morado.","It is neither green nor purple.","لُونُو ماشِي خْضَرْ وْ ماشِي مُوفْ."]},{"id":"co05","t":"co","a":[0,5],"x":["Es verde o naranja.","It is green or orange.","لُونُو خْضَرْ وْلّا لِيمُونِي."]},{"id":"cx05","t":"cx","a":[0,5],"x":["No es ni verde ni naranja.","It is neither green nor orange.","لُونُو ماشِي خْضَرْ وْ ماشِي لِيمُونِي."]},{"id":"co12","t":"co","a":[1,2],"x":["Es azul o rojo.","It is blue or red.","لُونُو زْرَقْ وْلّا حْمَرْ."]},{"id":"cx12","t":"cx","a":[1,2],"x":["No es ni azul ni rojo.","It is neither blue nor red.","لُونُو ماشِي زْرَقْ وْ ماشِي حْمَرْ."]},{"id":"co13","t":"co","a":[1,3],"x":["Es azul o amarillo.","It is blue or yellow.","لُونُو زْرَقْ وْلّا صْفَرْ."]},{"id":"cx13","t":"cx","a":[1,3],"x":["No es ni azul ni amarillo.","It is neither blue nor yellow.","لُونُو ماشِي زْرَقْ وْ ماشِي صْفَرْ."]},{"id":"co14","t":"co","a":[1,4],"x":["Es azul o morado.","It is blue or purple.","لُونُو زْرَقْ وْلّا مُوفْ."]},{"id":"cx14","t":"cx","a":[1,4],"x":["No es ni azul ni morado.","It is neither blue nor purple.","لُونُو ماشِي زْرَقْ وْ ماشِي مُوفْ."]},{"id":"co15","t":"co","a":[1,5],"x":["Es azul o naranja.","It is blue or orange.","لُونُو زْرَقْ وْلّا لِيمُونِي."]},{"id":"cx15","t":"cx","a":[1,5],"x":["No es ni azul ni naranja.","It is neither blue nor orange.","لُونُو ماشِي زْرَقْ وْ ماشِي لِيمُونِي."]},{"id":"co23","t":"co","a":[2,3],"x":["Es rojo o amarillo.","It is red or yellow.","لُونُو حْمَرْ وْلّا صْفَرْ."]},{"id":"cx23","t":"cx","a":[2,3],"x":["No es ni rojo ni amarillo.","It is neither red nor yellow.","لُونُو ماشِي حْمَرْ وْ ماشِي صْفَرْ."]},{"id":"co24","t":"co","a":[2,4],"x":["Es rojo o morado.","It is red or purple.","لُونُو حْمَرْ وْلّا مُوفْ."]},{"id":"cx24","t":"cx","a":[2,4],"x":["No es ni rojo ni morado.","It is neither red nor purple.","لُونُو ماشِي حْمَرْ وْ ماشِي مُوفْ."]},{"id":"co25","t":"co","a":[2,5],"x":["Es rojo o naranja.","It is red or orange.","لُونُو حْمَرْ وْلّا لِيمُونِي."]},{"id":"cx25","t":"cx","a":[2,5],"x":["No es ni rojo ni naranja.","It is neither red nor orange.","لُونُو ماشِي حْمَرْ وْ ماشِي لِيمُونِي."]},{"id":"co34","t":"co","a":[3,4],"x":["Es amarillo o morado.","It is yellow or purple.","لُونُو صْفَرْ وْلّا مُوفْ."]},{"id":"cx34","t":"cx","a":[3,4],"x":["No es ni amarillo ni morado.","It is neither yellow nor purple.","لُونُو ماشِي صْفَرْ وْ ماشِي مُوفْ."]},{"id":"co35","t":"co","a":[3,5],"x":["Es amarillo o naranja.","It is yellow or orange.","لُونُو صْفَرْ وْلّا لِيمُونِي."]},{"id":"cx35","t":"cx","a":[3,5],"x":["No es ni amarillo ni naranja.","It is neither yellow nor orange.","لُونُو ماشِي صْفَرْ وْ ماشِي لِيمُونِي."]},{"id":"co45","t":"co","a":[4,5],"x":["Es morado o naranja.","It is purple or orange.","لُونُو مُوفْ وْلّا لِيمُونِي."]},{"id":"cx45","t":"cx","a":[4,5],"x":["No es ni morado ni naranja.","It is neither purple nor orange.","لُونُو ماشِي مُوفْ وْ ماشِي لِيمُونِي."]},{"id":"fs0","t":"fs","a":[0],"x":["Tiene cuernos.","It has horns.","عَنْدُو قْرُونْ."]},{"id":"fn0","t":"fn","a":[0],"x":["No tiene cuernos.","It does not have horns.","ما عَنْدُوشْ قْرُونْ."]},{"id":"fs1","t":"fs","a":[1],"x":["Lleva gafas.","It wears glasses.","لابْسْ نْظاظَرْ."]},{"id":"fn1","t":"fn","a":[1],"x":["No lleva gafas.","It does not wear glasses.","ما لابْسْشْ نْظاظَرْ."]},{"id":"fs2","t":"fs","a":[2],"x":["Lleva gorro.","It wears a hat.","لابْسْ طاقِيَّة."]},{"id":"fn2","t":"fn","a":[2],"x":["No lleva gorro.","It does not wear a hat.","ما لابْسْشْ طاقِيَّة."]},{"id":"fs3","t":"fs","a":[3],"x":["Tiene colmillos.","It has fangs.","عَنْدُو نْيابْ."]},{"id":"fn3","t":"fn","a":[3],"x":["No tiene colmillos.","It does not have fangs.","ما عَنْدُوشْ نْيابْ."]},{"id":"fs4","t":"fs","a":[4],"x":["Tiene manchas.","It has spots.","فِيهْ نُقَطْ."]},{"id":"fn4","t":"fn","a":[4],"x":["No tiene manchas.","It does not have spots.","ما فِيهْشْ نُقَطْ."]},{"id":"fs5","t":"fs","a":[5],"x":["Lleva pajarita.","It wears a bow tie.","لابْسْ بابِيُّونْ."]},{"id":"fn5","t":"fn","a":[5],"x":["No lleva pajarita.","It does not wear a bow tie.","ما لابْسْشْ بابِيُّونْ."]},{"id":"fo01","t":"fo","a":[0,1],"x":["Tiene cuernos o lleva gafas.","It has horns or wears glasses.","عَنْدُو قْرُونْ وْلّا لابْسْ نْظاظَرْ."]},{"id":"fx01","t":"fx","a":[0,1],"x":["No tiene cuernos ni lleva gafas.","It does not have horns, and it does not wear glasses.","ما عَنْدُوشْ قْرُونْ، وْ ما لابْسْشْ نْظاظَرْ."]},{"id":"xr01","t":"xr","a":[0,1],"x":["Tiene cuernos o lleva gafas, pero no las dos cosas.","It has horns or wears glasses, but not both.","عَنْدُو قْرُونْ وْلّا لابْسْ نْظاظَرْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo02","t":"fo","a":[0,2],"x":["Tiene cuernos o lleva gorro.","It has horns or wears a hat.","عَنْدُو قْرُونْ وْلّا لابْسْ طاقِيَّة."]},{"id":"fx02","t":"fx","a":[0,2],"x":["No tiene cuernos ni lleva gorro.","It does not have horns, and it does not wear a hat.","ما عَنْدُوشْ قْرُونْ، وْ ما لابْسْشْ طاقِيَّة."]},{"id":"xr02","t":"xr","a":[0,2],"x":["Tiene cuernos o lleva gorro, pero no las dos cosas.","It has horns or wears a hat, but not both.","عَنْدُو قْرُونْ وْلّا لابْسْ طاقِيَّة، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo03","t":"fo","a":[0,3],"x":["Tiene cuernos o tiene colmillos.","It has horns or has fangs.","عَنْدُو قْرُونْ وْلّا عَنْدُو نْيابْ."]},{"id":"fx03","t":"fx","a":[0,3],"x":["No tiene cuernos ni tiene colmillos.","It does not have horns, and it does not have fangs.","ما عَنْدُوشْ قْرُونْ، وْ ما عَنْدُوشْ نْيابْ."]},{"id":"xr03","t":"xr","a":[0,3],"x":["Tiene cuernos o tiene colmillos, pero no las dos cosas.","It has horns or has fangs, but not both.","عَنْدُو قْرُونْ وْلّا عَنْدُو نْيابْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo04","t":"fo","a":[0,4],"x":["Tiene cuernos o tiene manchas.","It has horns or has spots.","عَنْدُو قْرُونْ وْلّا فِيهْ نُقَطْ."]},{"id":"fx04","t":"fx","a":[0,4],"x":["No tiene cuernos ni tiene manchas.","It does not have horns, and it does not have spots.","ما عَنْدُوشْ قْرُونْ، وْ ما فِيهْشْ نُقَطْ."]},{"id":"xr04","t":"xr","a":[0,4],"x":["Tiene cuernos o tiene manchas, pero no las dos cosas.","It has horns or has spots, but not both.","عَنْدُو قْرُونْ وْلّا فِيهْ نُقَطْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo05","t":"fo","a":[0,5],"x":["Tiene cuernos o lleva pajarita.","It has horns or wears a bow tie.","عَنْدُو قْرُونْ وْلّا لابْسْ بابِيُّونْ."]},{"id":"fx05","t":"fx","a":[0,5],"x":["No tiene cuernos ni lleva pajarita.","It does not have horns, and it does not wear a bow tie.","ما عَنْدُوشْ قْرُونْ، وْ ما لابْسْشْ بابِيُّونْ."]},{"id":"xr05","t":"xr","a":[0,5],"x":["Tiene cuernos o lleva pajarita, pero no las dos cosas.","It has horns or wears a bow tie, but not both.","عَنْدُو قْرُونْ وْلّا لابْسْ بابِيُّونْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo12","t":"fo","a":[1,2],"x":["Lleva gafas o lleva gorro.","It wears glasses or wears a hat.","لابْسْ نْظاظَرْ وْلّا لابْسْ طاقِيَّة."]},{"id":"fx12","t":"fx","a":[1,2],"x":["No lleva gafas ni lleva gorro.","It does not wear glasses, and it does not wear a hat.","ما لابْسْشْ نْظاظَرْ، وْ ما لابْسْشْ طاقِيَّة."]},{"id":"xr12","t":"xr","a":[1,2],"x":["Lleva gafas o lleva gorro, pero no las dos cosas.","It wears glasses or wears a hat, but not both.","لابْسْ نْظاظَرْ وْلّا لابْسْ طاقِيَّة، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo13","t":"fo","a":[1,3],"x":["Lleva gafas o tiene colmillos.","It wears glasses or has fangs.","لابْسْ نْظاظَرْ وْلّا عَنْدُو نْيابْ."]},{"id":"fx13","t":"fx","a":[1,3],"x":["No lleva gafas ni tiene colmillos.","It does not wear glasses, and it does not have fangs.","ما لابْسْشْ نْظاظَرْ، وْ ما عَنْدُوشْ نْيابْ."]},{"id":"xr13","t":"xr","a":[1,3],"x":["Lleva gafas o tiene colmillos, pero no las dos cosas.","It wears glasses or has fangs, but not both.","لابْسْ نْظاظَرْ وْلّا عَنْدُو نْيابْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo14","t":"fo","a":[1,4],"x":["Lleva gafas o tiene manchas.","It wears glasses or has spots.","لابْسْ نْظاظَرْ وْلّا فِيهْ نُقَطْ."]},{"id":"fx14","t":"fx","a":[1,4],"x":["No lleva gafas ni tiene manchas.","It does not wear glasses, and it does not have spots.","ما لابْسْشْ نْظاظَرْ، وْ ما فِيهْشْ نُقَطْ."]},{"id":"xr14","t":"xr","a":[1,4],"x":["Lleva gafas o tiene manchas, pero no las dos cosas.","It wears glasses or has spots, but not both.","لابْسْ نْظاظَرْ وْلّا فِيهْ نُقَطْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo15","t":"fo","a":[1,5],"x":["Lleva gafas o lleva pajarita.","It wears glasses or wears a bow tie.","لابْسْ نْظاظَرْ وْلّا لابْسْ بابِيُّونْ."]},{"id":"fx15","t":"fx","a":[1,5],"x":["No lleva gafas ni lleva pajarita.","It does not wear glasses, and it does not wear a bow tie.","ما لابْسْشْ نْظاظَرْ، وْ ما لابْسْشْ بابِيُّونْ."]},{"id":"xr15","t":"xr","a":[1,5],"x":["Lleva gafas o lleva pajarita, pero no las dos cosas.","It wears glasses or wears a bow tie, but not both.","لابْسْ نْظاظَرْ وْلّا لابْسْ بابِيُّونْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo23","t":"fo","a":[2,3],"x":["Lleva gorro o tiene colmillos.","It wears a hat or has fangs.","لابْسْ طاقِيَّة وْلّا عَنْدُو نْيابْ."]},{"id":"fx23","t":"fx","a":[2,3],"x":["No lleva gorro ni tiene colmillos.","It does not wear a hat, and it does not have fangs.","ما لابْسْشْ طاقِيَّة، وْ ما عَنْدُوشْ نْيابْ."]},{"id":"xr23","t":"xr","a":[2,3],"x":["Lleva gorro o tiene colmillos, pero no las dos cosas.","It wears a hat or has fangs, but not both.","لابْسْ طاقِيَّة وْلّا عَنْدُو نْيابْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo24","t":"fo","a":[2,4],"x":["Lleva gorro o tiene manchas.","It wears a hat or has spots.","لابْسْ طاقِيَّة وْلّا فِيهْ نُقَطْ."]},{"id":"fx24","t":"fx","a":[2,4],"x":["No lleva gorro ni tiene manchas.","It does not wear a hat, and it does not have spots.","ما لابْسْشْ طاقِيَّة، وْ ما فِيهْشْ نُقَطْ."]},{"id":"xr24","t":"xr","a":[2,4],"x":["Lleva gorro o tiene manchas, pero no las dos cosas.","It wears a hat or has spots, but not both.","لابْسْ طاقِيَّة وْلّا فِيهْ نُقَطْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo25","t":"fo","a":[2,5],"x":["Lleva gorro o lleva pajarita.","It wears a hat or wears a bow tie.","لابْسْ طاقِيَّة وْلّا لابْسْ بابِيُّونْ."]},{"id":"fx25","t":"fx","a":[2,5],"x":["No lleva gorro ni lleva pajarita.","It does not wear a hat, and it does not wear a bow tie.","ما لابْسْشْ طاقِيَّة، وْ ما لابْسْشْ بابِيُّونْ."]},{"id":"xr25","t":"xr","a":[2,5],"x":["Lleva gorro o lleva pajarita, pero no las dos cosas.","It wears a hat or wears a bow tie, but not both.","لابْسْ طاقِيَّة وْلّا لابْسْ بابِيُّونْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo34","t":"fo","a":[3,4],"x":["Tiene colmillos o tiene manchas.","It has fangs or has spots.","عَنْدُو نْيابْ وْلّا فِيهْ نُقَطْ."]},{"id":"fx34","t":"fx","a":[3,4],"x":["No tiene colmillos ni tiene manchas.","It does not have fangs, and it does not have spots.","ما عَنْدُوشْ نْيابْ، وْ ما فِيهْشْ نُقَطْ."]},{"id":"xr34","t":"xr","a":[3,4],"x":["Tiene colmillos o tiene manchas, pero no las dos cosas.","It has fangs or has spots, but not both.","عَنْدُو نْيابْ وْلّا فِيهْ نُقَطْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo35","t":"fo","a":[3,5],"x":["Tiene colmillos o lleva pajarita.","It has fangs or wears a bow tie.","عَنْدُو نْيابْ وْلّا لابْسْ بابِيُّونْ."]},{"id":"fx35","t":"fx","a":[3,5],"x":["No tiene colmillos ni lleva pajarita.","It does not have fangs, and it does not wear a bow tie.","ما عَنْدُوشْ نْيابْ، وْ ما لابْسْشْ بابِيُّونْ."]},{"id":"xr35","t":"xr","a":[3,5],"x":["Tiene colmillos o lleva pajarita, pero no las dos cosas.","It has fangs or wears a bow tie, but not both.","عَنْدُو نْيابْ وْلّا لابْسْ بابِيُّونْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"fo45","t":"fo","a":[4,5],"x":["Tiene manchas o lleva pajarita.","It has spots or wears a bow tie.","فِيهْ نُقَطْ وْلّا لابْسْ بابِيُّونْ."]},{"id":"fx45","t":"fx","a":[4,5],"x":["No tiene manchas ni lleva pajarita.","It does not have spots, and it does not wear a bow tie.","ما فِيهْشْ نُقَطْ، وْ ما لابْسْشْ بابِيُّونْ."]},{"id":"xr45","t":"xr","a":[4,5],"x":["Tiene manchas o lleva pajarita, pero no las dos cosas.","It has spots or wears a bow tie, but not both.","فِيهْ نُقَطْ وْلّا لابْسْ بابِيُّونْ، وَلَكِنْ ماشِي بْجُوجْ."]},{"id":"an01","t":"an","a":[0,1],"x":["Tiene cuernos, pero no lleva gafas.","It has horns, but it does not wear glasses.","عَنْدُو قْرُونْ، وَلَكِنْ ما لابْسْشْ نْظاظَرْ."]},{"id":"if01","t":"if","a":[0,1],"x":["Si tiene cuernos, entonces también lleva gafas.","If it has horns, then it also wears glasses.","إِلا كانْ عَنْدُو قْرُونْ، راهْ حْتّى لابْسْ نْظاظَرْ."]},{"id":"an02","t":"an","a":[0,2],"x":["Tiene cuernos, pero no lleva gorro.","It has horns, but it does not wear a hat.","عَنْدُو قْرُونْ، وَلَكِنْ ما لابْسْشْ طاقِيَّة."]},{"id":"if02","t":"if","a":[0,2],"x":["Si tiene cuernos, entonces también lleva gorro.","If it has horns, then it also wears a hat.","إِلا كانْ عَنْدُو قْرُونْ، راهْ حْتّى لابْسْ طاقِيَّة."]},{"id":"an03","t":"an","a":[0,3],"x":["Tiene cuernos, pero no tiene colmillos.","It has horns, but it does not have fangs.","عَنْدُو قْرُونْ، وَلَكِنْ ما عَنْدُوشْ نْيابْ."]},{"id":"if03","t":"if","a":[0,3],"x":["Si tiene cuernos, entonces también tiene colmillos.","If it has horns, then it also has fangs.","إِلا كانْ عَنْدُو قْرُونْ، راهْ حْتّى عَنْدُو نْيابْ."]},{"id":"an04","t":"an","a":[0,4],"x":["Tiene cuernos, pero no tiene manchas.","It has horns, but it does not have spots.","عَنْدُو قْرُونْ، وَلَكِنْ ما فِيهْشْ نُقَطْ."]},{"id":"if04","t":"if","a":[0,4],"x":["Si tiene cuernos, entonces también tiene manchas.","If it has horns, then it also has spots.","إِلا كانْ عَنْدُو قْرُونْ، راهْ حْتّى فِيهْ نُقَطْ."]},{"id":"an05","t":"an","a":[0,5],"x":["Tiene cuernos, pero no lleva pajarita.","It has horns, but it does not wear a bow tie.","عَنْدُو قْرُونْ، وَلَكِنْ ما لابْسْشْ بابِيُّونْ."]},{"id":"if05","t":"if","a":[0,5],"x":["Si tiene cuernos, entonces también lleva pajarita.","If it has horns, then it also wears a bow tie.","إِلا كانْ عَنْدُو قْرُونْ، راهْ حْتّى لابْسْ بابِيُّونْ."]},{"id":"an10","t":"an","a":[1,0],"x":["Lleva gafas, pero no tiene cuernos.","It wears glasses, but it does not have horns.","لابْسْ نْظاظَرْ، وَلَكِنْ ما عَنْدُوشْ قْرُونْ."]},{"id":"if10","t":"if","a":[1,0],"x":["Si lleva gafas, entonces también tiene cuernos.","If it wears glasses, then it also has horns.","إِلا كانْ لابْسْ نْظاظَرْ، راهْ حْتّى عَنْدُو قْرُونْ."]},{"id":"an12","t":"an","a":[1,2],"x":["Lleva gafas, pero no lleva gorro.","It wears glasses, but it does not wear a hat.","لابْسْ نْظاظَرْ، وَلَكِنْ ما لابْسْشْ طاقِيَّة."]},{"id":"if12","t":"if","a":[1,2],"x":["Si lleva gafas, entonces también lleva gorro.","If it wears glasses, then it also wears a hat.","إِلا كانْ لابْسْ نْظاظَرْ، راهْ حْتّى لابْسْ طاقِيَّة."]},{"id":"an13","t":"an","a":[1,3],"x":["Lleva gafas, pero no tiene colmillos.","It wears glasses, but it does not have fangs.","لابْسْ نْظاظَرْ، وَلَكِنْ ما عَنْدُوشْ نْيابْ."]},{"id":"if13","t":"if","a":[1,3],"x":["Si lleva gafas, entonces también tiene colmillos.","If it wears glasses, then it also has fangs.","إِلا كانْ لابْسْ نْظاظَرْ، راهْ حْتّى عَنْدُو نْيابْ."]},{"id":"an14","t":"an","a":[1,4],"x":["Lleva gafas, pero no tiene manchas.","It wears glasses, but it does not have spots.","لابْسْ نْظاظَرْ، وَلَكِنْ ما فِيهْشْ نُقَطْ."]},{"id":"if14","t":"if","a":[1,4],"x":["Si lleva gafas, entonces también tiene manchas.","If it wears glasses, then it also has spots.","إِلا كانْ لابْسْ نْظاظَرْ، راهْ حْتّى فِيهْ نُقَطْ."]},{"id":"an15","t":"an","a":[1,5],"x":["Lleva gafas, pero no lleva pajarita.","It wears glasses, but it does not wear a bow tie.","لابْسْ نْظاظَرْ، وَلَكِنْ ما لابْسْشْ بابِيُّونْ."]},{"id":"if15","t":"if","a":[1,5],"x":["Si lleva gafas, entonces también lleva pajarita.","If it wears glasses, then it also wears a bow tie.","إِلا كانْ لابْسْ نْظاظَرْ، راهْ حْتّى لابْسْ بابِيُّونْ."]},{"id":"an20","t":"an","a":[2,0],"x":["Lleva gorro, pero no tiene cuernos.","It wears a hat, but it does not have horns.","لابْسْ طاقِيَّة، وَلَكِنْ ما عَنْدُوشْ قْرُونْ."]},{"id":"if20","t":"if","a":[2,0],"x":["Si lleva gorro, entonces también tiene cuernos.","If it wears a hat, then it also has horns.","إِلا كانْ لابْسْ طاقِيَّة، راهْ حْتّى عَنْدُو قْرُونْ."]},{"id":"an21","t":"an","a":[2,1],"x":["Lleva gorro, pero no lleva gafas.","It wears a hat, but it does not wear glasses.","لابْسْ طاقِيَّة، وَلَكِنْ ما لابْسْشْ نْظاظَرْ."]},{"id":"if21","t":"if","a":[2,1],"x":["Si lleva gorro, entonces también lleva gafas.","If it wears a hat, then it also wears glasses.","إِلا كانْ لابْسْ طاقِيَّة، راهْ حْتّى لابْسْ نْظاظَرْ."]},{"id":"an23","t":"an","a":[2,3],"x":["Lleva gorro, pero no tiene colmillos.","It wears a hat, but it does not have fangs.","لابْسْ طاقِيَّة، وَلَكِنْ ما عَنْدُوشْ نْيابْ."]},{"id":"if23","t":"if","a":[2,3],"x":["Si lleva gorro, entonces también tiene colmillos.","If it wears a hat, then it also has fangs.","إِلا كانْ لابْسْ طاقِيَّة، راهْ حْتّى عَنْدُو نْيابْ."]},{"id":"an24","t":"an","a":[2,4],"x":["Lleva gorro, pero no tiene manchas.","It wears a hat, but it does not have spots.","لابْسْ طاقِيَّة، وَلَكِنْ ما فِيهْشْ نُقَطْ."]},{"id":"if24","t":"if","a":[2,4],"x":["Si lleva gorro, entonces también tiene manchas.","If it wears a hat, then it also has spots.","إِلا كانْ لابْسْ طاقِيَّة، راهْ حْتّى فِيهْ نُقَطْ."]},{"id":"an25","t":"an","a":[2,5],"x":["Lleva gorro, pero no lleva pajarita.","It wears a hat, but it does not wear a bow tie.","لابْسْ طاقِيَّة، وَلَكِنْ ما لابْسْشْ بابِيُّونْ."]},{"id":"if25","t":"if","a":[2,5],"x":["Si lleva gorro, entonces también lleva pajarita.","If it wears a hat, then it also wears a bow tie.","إِلا كانْ لابْسْ طاقِيَّة، راهْ حْتّى لابْسْ بابِيُّونْ."]},{"id":"an30","t":"an","a":[3,0],"x":["Tiene colmillos, pero no tiene cuernos.","It has fangs, but it does not have horns.","عَنْدُو نْيابْ، وَلَكِنْ ما عَنْدُوشْ قْرُونْ."]},{"id":"if30","t":"if","a":[3,0],"x":["Si tiene colmillos, entonces también tiene cuernos.","If it has fangs, then it also has horns.","إِلا كانْ عَنْدُو نْيابْ، راهْ حْتّى عَنْدُو قْرُونْ."]},{"id":"an31","t":"an","a":[3,1],"x":["Tiene colmillos, pero no lleva gafas.","It has fangs, but it does not wear glasses.","عَنْدُو نْيابْ، وَلَكِنْ ما لابْسْشْ نْظاظَرْ."]},{"id":"if31","t":"if","a":[3,1],"x":["Si tiene colmillos, entonces también lleva gafas.","If it has fangs, then it also wears glasses.","إِلا كانْ عَنْدُو نْيابْ، راهْ حْتّى لابْسْ نْظاظَرْ."]},{"id":"an32","t":"an","a":[3,2],"x":["Tiene colmillos, pero no lleva gorro.","It has fangs, but it does not wear a hat.","عَنْدُو نْيابْ، وَلَكِنْ ما لابْسْشْ طاقِيَّة."]},{"id":"if32","t":"if","a":[3,2],"x":["Si tiene colmillos, entonces también lleva gorro.","If it has fangs, then it also wears a hat.","إِلا كانْ عَنْدُو نْيابْ، راهْ حْتّى لابْسْ طاقِيَّة."]},{"id":"an34","t":"an","a":[3,4],"x":["Tiene colmillos, pero no tiene manchas.","It has fangs, but it does not have spots.","عَنْدُو نْيابْ، وَلَكِنْ ما فِيهْشْ نُقَطْ."]},{"id":"if34","t":"if","a":[3,4],"x":["Si tiene colmillos, entonces también tiene manchas.","If it has fangs, then it also has spots.","إِلا كانْ عَنْدُو نْيابْ، راهْ حْتّى فِيهْ نُقَطْ."]},{"id":"an35","t":"an","a":[3,5],"x":["Tiene colmillos, pero no lleva pajarita.","It has fangs, but it does not wear a bow tie.","عَنْدُو نْيابْ، وَلَكِنْ ما لابْسْشْ بابِيُّونْ."]},{"id":"if35","t":"if","a":[3,5],"x":["Si tiene colmillos, entonces también lleva pajarita.","If it has fangs, then it also wears a bow tie.","إِلا كانْ عَنْدُو نْيابْ، راهْ حْتّى لابْسْ بابِيُّونْ."]},{"id":"an40","t":"an","a":[4,0],"x":["Tiene manchas, pero no tiene cuernos.","It has spots, but it does not have horns.","فِيهْ نُقَطْ، وَلَكِنْ ما عَنْدُوشْ قْرُونْ."]},{"id":"if40","t":"if","a":[4,0],"x":["Si tiene manchas, entonces también tiene cuernos.","If it has spots, then it also has horns.","إِلا كانْ فِيهْ نُقَطْ، راهْ حْتّى عَنْدُو قْرُونْ."]},{"id":"an41","t":"an","a":[4,1],"x":["Tiene manchas, pero no lleva gafas.","It has spots, but it does not wear glasses.","فِيهْ نُقَطْ، وَلَكِنْ ما لابْسْشْ نْظاظَرْ."]},{"id":"if41","t":"if","a":[4,1],"x":["Si tiene manchas, entonces también lleva gafas.","If it has spots, then it also wears glasses.","إِلا كانْ فِيهْ نُقَطْ، راهْ حْتّى لابْسْ نْظاظَرْ."]},{"id":"an42","t":"an","a":[4,2],"x":["Tiene manchas, pero no lleva gorro.","It has spots, but it does not wear a hat.","فِيهْ نُقَطْ، وَلَكِنْ ما لابْسْشْ طاقِيَّة."]},{"id":"if42","t":"if","a":[4,2],"x":["Si tiene manchas, entonces también lleva gorro.","If it has spots, then it also wears a hat.","إِلا كانْ فِيهْ نُقَطْ، راهْ حْتّى لابْسْ طاقِيَّة."]},{"id":"an43","t":"an","a":[4,3],"x":["Tiene manchas, pero no tiene colmillos.","It has spots, but it does not have fangs.","فِيهْ نُقَطْ، وَلَكِنْ ما عَنْدُوشْ نْيابْ."]},{"id":"if43","t":"if","a":[4,3],"x":["Si tiene manchas, entonces también tiene colmillos.","If it has spots, then it also has fangs.","إِلا كانْ فِيهْ نُقَطْ، راهْ حْتّى عَنْدُو نْيابْ."]},{"id":"an45","t":"an","a":[4,5],"x":["Tiene manchas, pero no lleva pajarita.","It has spots, but it does not wear a bow tie.","فِيهْ نُقَطْ، وَلَكِنْ ما لابْسْشْ بابِيُّونْ."]},{"id":"if45","t":"if","a":[4,5],"x":["Si tiene manchas, entonces también lleva pajarita.","If it has spots, then it also wears a bow tie.","إِلا كانْ فِيهْ نُقَطْ، راهْ حْتّى لابْسْ بابِيُّونْ."]},{"id":"an50","t":"an","a":[5,0],"x":["Lleva pajarita, pero no tiene cuernos.","It wears a bow tie, but it does not have horns.","لابْسْ بابِيُّونْ، وَلَكِنْ ما عَنْدُوشْ قْرُونْ."]},{"id":"if50","t":"if","a":[5,0],"x":["Si lleva pajarita, entonces también tiene cuernos.","If it wears a bow tie, then it also has horns.","إِلا كانْ لابْسْ بابِيُّونْ، راهْ حْتّى عَنْدُو قْرُونْ."]},{"id":"an51","t":"an","a":[5,1],"x":["Lleva pajarita, pero no lleva gafas.","It wears a bow tie, but it does not wear glasses.","لابْسْ بابِيُّونْ، وَلَكِنْ ما لابْسْشْ نْظاظَرْ."]},{"id":"if51","t":"if","a":[5,1],"x":["Si lleva pajarita, entonces también lleva gafas.","If it wears a bow tie, then it also wears glasses.","إِلا كانْ لابْسْ بابِيُّونْ، راهْ حْتّى لابْسْ نْظاظَرْ."]},{"id":"an52","t":"an","a":[5,2],"x":["Lleva pajarita, pero no lleva gorro.","It wears a bow tie, but it does not wear a hat.","لابْسْ بابِيُّونْ، وَلَكِنْ ما لابْسْشْ طاقِيَّة."]},{"id":"if52","t":"if","a":[5,2],"x":["Si lleva pajarita, entonces también lleva gorro.","If it wears a bow tie, then it also wears a hat.","إِلا كانْ لابْسْ بابِيُّونْ، راهْ حْتّى لابْسْ طاقِيَّة."]},{"id":"an53","t":"an","a":[5,3],"x":["Lleva pajarita, pero no tiene colmillos.","It wears a bow tie, but it does not have fangs.","لابْسْ بابِيُّونْ، وَلَكِنْ ما عَنْدُوشْ نْيابْ."]},{"id":"if53","t":"if","a":[5,3],"x":["Si lleva pajarita, entonces también tiene colmillos.","If it wears a bow tie, then it also has fangs.","إِلا كانْ لابْسْ بابِيُّونْ، راهْ حْتّى عَنْدُو نْيابْ."]},{"id":"an54","t":"an","a":[5,4],"x":["Lleva pajarita, pero no tiene manchas.","It wears a bow tie, but it does not have spots.","لابْسْ بابِيُّونْ، وَلَكِنْ ما فِيهْشْ نُقَطْ."]},{"id":"if54","t":"if","a":[5,4],"x":["Si lleva pajarita, entonces también tiene manchas.","If it wears a bow tie, then it also has spots.","إِلا كانْ لابْسْ بابِيُّونْ، راهْ حْتّى فِيهْ نُقَطْ."]},{"id":"es1","t":"es","a":[1],"x":["Tiene un solo ojo.","It has only one eye.","عَنْدُو عِينْ وَحْدَة."]},{"id":"en1","t":"en","a":[1],"x":["No tiene un solo ojo.","It does not have only one eye.","ما عَنْدُوشْ عِينْ وَحْدَة."]},{"id":"es2","t":"es","a":[2],"x":["Tiene dos ojos.","It has two eyes.","عَنْدُو جُوجْ عِينِينْ."]},{"id":"en2","t":"en","a":[2],"x":["No tiene dos ojos.","It does not have two eyes.","ما عَنْدُوشْ جُوجْ عِينِينْ."]},{"id":"es3","t":"es","a":[3],"x":["Tiene tres ojos.","It has three eyes.","عَنْدُو تْلاتَة دْيالْ العِينِينْ."]},{"id":"en3","t":"en","a":[3],"x":["No tiene tres ojos.","It does not have three eyes.","ما عَنْدُوشْ تْلاتَة دْيالْ العِينِينْ."]},{"id":"em1","t":"em","a":[1],"x":["Tiene más de un ojo.","It has more than one eye.","عَنْدُو كْتَرْ مَنْ عِينْ وَحْدَة."]},{"id":"el3","t":"el","a":[3],"x":["Tiene menos de tres ojos.","It has fewer than three eyes.","عَنْدُو قَلّْ مَنْ تْلاتَة دْيالْ العِينِينْ."]}],"T":[["La tarta","The cake","الطّارْطَة"],["El calcetín","The sock","التّْقْشِيرَة"],["La llave","The key","السّارُوتْ"],["El balón","The ball","الكُورَة"],["Las galletas","The cookies","الحَلْوَى"],["El mapa","The map","الخَرِيطَة"],["La trompeta","The trumpet","التّْرُومْبِيطَة"],["El globo","The balloon","النَّفّاخَة"]],"SAY":{"win":["¡Caso resuelto! Eres un gran detective.","Case solved! You are a great detective.","تْحَلّاتْ القَضِيَّة! نْتَ مُحَقِّقْ واعَرْ."],"no":["Todavía no. Mira otra vez las pistas marcadas.","Not yet. Look again at the highlighted clues.","مازالْ. شُوفْ مَرَّة أُخْرى الأَدِلَّة المْعَلّْمِينْ."],"liar":["Cuidado: un testigo miente. Solo una pista es falsa.","Careful: one witness is lying. Only one clue is false.","رَدّْ البالْ: واحَدْ الشّاهَدْ كايَكْذَبْ. غِيرْ دَلِيلْ واحَدْ غالَطْ."],"help":["Lee una pista. Toca los monstruos que no la cumplen para tacharlos. Cuando quede uno solo, pulsa el botón para atraparlo.","Read a clue. Tap the monsters that do not match to cross them out. When only one is left, press the button to catch it.","قْرا دَلِيلْ. وَرَّكْ عْلى الوْحُوشْ اللِّي ما كايْتّافْقُوشْ مْعاهْ باشْ تْشَطَّبْ عْلِيهُمْ. مْلِّي يْبْقا واحَدْ، وَرَّكْ عْلى الزِّرّْ باشْ تْشَدُّو."],"h0":["Ejemplo: si la pista dice «Es azul», tacha los que no son azules.","Example: if the clue says 'It is blue', cross out the ones that are not blue.","مِثالْ: إِلا قالْ الدَّلِيلْ «لُونُو زْرَقْ»، شَطَّبْ عْلى اللِّي ماشِي زُرْقِينْ."],"h1":["Ejemplo: «No lleva gorro» quiere decir que tachas a los que sí llevan gorro.","Example: 'It does not wear a hat' means you cross out the ones with a hat.","مِثالْ: «ما لابْسْشْ طاقِيَّة» مَعْناها شَطَّبْ عْلى اللِّي لابْسِينْ الطّاقِيَّة."],"h2":["Ejemplo: «Es rojo o verde» deja a los rojos y también a los verdes.","Example: 'It is red or green' keeps the red ones and also the green ones.","مِثالْ: «لُونُو حْمَرْ وْلّا خْضَرْ» كايْخَلِّي الحُمْرِينْ وْ حْتّى الخُضْرِينْ."],"h3":["Ejemplo: «No es ni azul ni rojo» tacha a los azules y a los rojos.","Example: 'It is neither blue nor red' crosses out the blue ones and the red ones.","مِثالْ: «لُونُو ماشِي زْرَقْ وْ ماشِي حْمَرْ» شَطَّبْ عْلى الزُّرْقِينْ وْ الحُمْرِينْ."],"h4":["Ejemplo: «Si lleva gorro, entonces también lleva gafas» solo descarta a los que llevan gorro sin gafas.","Example: 'If it wears a hat, then it also wears glasses' only rules out those with a hat and no glasses.","مِثالْ: «إِلا كانْ لابْسْ طاقِيَّة، راهْ حْتّى لابْسْ نْظاظَرْ» كايْحَيَّدْ غِيرْ اللِّي لابْسْ الطّاقِيَّة بْلا نْظاظَرْ."],"h5":["Cuenta cuántas pistas cumple cada monstruo. El culpable cumple todas menos una.","Count how many clues each monster matches. The culprit matches all of them except one.","حْسَبْ شْحالْ مَنْ دَلِيلْ كايْتّافَقْ مْعَ كُلّْ وَحْشْ. المُجْرِمْ كايْتّافَقْ مْعاهُمْ كُلْهُمْ مْنْ غِيرْ واحَدْ."],"s0":["¡Ha desaparecido la tarta de cumpleaños! Solo quedan unas migas en el suelo.","The birthday cake is gone! There are only a few crumbs on the floor.","غَبْرَاتْ الطّارْطَة دْيالْ عِيدْ المِيلادْ! بْقاوْ غِيرْ شْوِيَّة دْيالْ الفْتاتْ فْ الأَرْضْ."],"s1":["El calcetín de la suerte del capitán ya no está en el cajón. ¿Quién se lo ha llevado?","The captain's lucky sock is not in the drawer. Who took it?","التّْقْشِيرَة دْيالْ الزّْهَرْ دْيالْ القُبْطانْ ما بْقاتْشْ فْ المْجَرّْ. شْكُونْ دّاها؟"],"s2":["La llave del castillo ha volado de su gancho, y la puerta está cerrada.","The castle key has vanished from its hook, and the door is locked.","سارُوتْ القْصَرْ ما بْقاشْ فْ بْلاصْتُو، وْ البابْ مَسْدُودْ."],"s3":["Empieza el recreo, pero el balón no aparece por ningún sitio.","Break time starts, but the ball is nowhere to be found.","بْدا وَقْتْ الرّاحَة، وَلَكِنْ الكُورَة ما بانَتْشْ فْ حْتّى بْلاصَة."],"s4":["El bote de galletas está vacío. Alguien ha merendado muy bien.","The cookie jar is empty. Somebody had a great snack.","البَرْطْمانْ دْيالْ الحَلْوَى خاوِي. شِي واحَدْ تْبَرَّعْ مْزْيانْ."],"s5":["El mapa del tesoro se ha esfumado justo antes de la excursión.","The treasure map disappeared just before the school trip.","خَرِيطَة الكَنْزْ غَبْرَاتْ قْبَلْ الخَرْجَة بْشْوِيَّة."],"s6":["Esta noche hay concierto y falta la trompeta dorada.","There is a concert tonight and the golden trumpet is missing.","اللِّيلَة كايَنْ حَفْلْ، وْ التّْرُومْبِيطَة الذَّهَبِيَّة ما كايْناشْ."],"s7":["El globo gigante de la fiesta ha desaparecido. ¡Sin él no hay fiesta!","The giant party balloon has gone. No balloon, no party!","النَّفّاخَة الكْبِيرَة دْيالْ الحَفْلَة غَبْرَاتْ. بْلا بِها ما كايْناشْ حَفْلَة!"]}};
+const LI={es:0,en:1,ar:2};
+const U={
+es:{lv:["Infantil","1.º y 2.º","3.º","4.º","5.º","6.º"],n:n=>n+" monstruos",catch:"¡Te pillé!",hint:"Ayuda",new:"Otro caso",install:"Instalar",go:"Seguir",lie:"Hay una pista falsa",back:"Atrás",ios:"En iPhone: pulsa Compartir y después «Añadir a pantalla de inicio».",noaudio:"No se puede reproducir el audio."},
+en:{lv:["Preschool","Years 1-2","Year 3","Year 4","Year 5","Year 6"],n:n=>n+" monsters",catch:"Gotcha!",hint:"Help",new:"New case",install:"Install",go:"Go on",lie:"One clue is false",back:"Back",ios:"On iPhone: tap Share and then “Add to Home Screen”.",noaudio:"The audio cannot be played."},
+ar:{lv:["الروض","الأول و الثاني","الثالث","الرابع","الخامس","السادس"],n:n=>n+" وحوش",catch:"شديتك!",hint:"عاوني",new:"قضية أخرى",install:"ثبت",go:"كمل",lie:"كاين دليل غالط",back:"رجع",ios:"ف الآيفون: ورك على «مشاركة» و من بعد «إضافة إلى الشاشة الرئيسية».",noaudio:"ما قدرناش نشغلو الصوت."}};
+const NIV=[
+{n:6,k:2,t:["cs","fs","es"],col:"#22c55e"},
+{n:9,k:3,t:["cs","cn","fs","fn","es"],col:"#3b82f6"},
+{n:12,k:4,t:["cn","co","fs","fn","fo","an","es","en"],col:"#f97316"},
+{n:15,k:4,t:["co","cx","fo","fx","an","em","el","fn"],col:"#ec4899"},
+{n:16,k:5,t:["if","xr","cx","an","fx","em","el","en","co"],col:"#a855f7"},
+{n:20,k:5,t:["cn","co","cx","fs","fn","an","fo","es","em"],col:"#ef4444",liar:true}];
+const COLS=["#4cc96b","#3f8cf0","#ef4d4d","#ffd233","#9b5de5","#ff9133"];
+const byId=Object.fromEntries(D.P.map(p=>[p.id,p]));
+let lang="es";try{lang=sessionStorage.getItem("lang")||"es"}catch(e){}
+let G=null,solved=0,stories=[],installEvt=null;
+const $=s=>document.querySelector(s),T=()=>U[lang];
+const clean=s=>lang==="ar"?s.replace(/[ً-ْ]/g,""):s;
+const tx=x=>clean(x[LI[lang]]);
+const dir=()=>lang==="ar"?'dir="rtl"':'dir="ltr"';
+const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- lógica ---------- */
+const monster=()=>({c:rnd(6),e:1+rnd(3),f:[0,0,0,0,0,0].map(()=>rnd(2)),s:rnd(3)});
+const key=m=>m.c+"-"+m.e+"-"+m.f.join("");
+function test(p,m){const[a,b]=p.a;switch(p.t){
+ case"cs":return m.c===a;case"cn":return m.c!==a;case"co":return m.c===a||m.c===b;case"cx":return m.c!==a&&m.c!==b;
+ case"fs":return!!m.f[a];case"fn":return!m.f[a];case"fo":return!!(m.f[a]||m.f[b]);case"fx":return!m.f[a]&&!m.f[b];
+ case"xr":return m.f[a]!==m.f[b];case"an":return!!m.f[a]&&!m.f[b];case"if":return!m.f[a]||!!m.f[b];
+ case"es":return m.e===a;case"en":return m.e!==a;case"em":return m.e>a;case"el":return m.e<a}}
+const subj=p=>p.t[0]==="c"?["c"]:p.t[0]==="e"?["e"]:p.a.map(i=>"f"+i);
+function makeCase(lv){
+ const L=NIV[lv];
+ for(let tries=0;tries<400;tries++){
+  const cul=monster(),lieAt=L.liar?rnd(L.k):-1,clues=[],used=new Set();
+  for(let g=0;clues.length<L.k&&g<600;g++){
+   const t=pick(L.t),p=pick(D.P.filter(p=>p.t===t));
+   if(subj(p).some(s=>used.has(s)))continue;
+   if(test(p,cul)!==(clues.length!==lieAt))continue;
+   subj(p).forEach(s=>used.add(s));clues.push(p);
+  }
+  if(clues.length<L.k)continue;
+  const score=m=>clues.filter(p=>test(p,m)).length;
+  const list=[cul],seen=new Set([key(cul)]);
+  const find=ok=>{for(let i=0;i<3000;i++){const m=monster();if(!seen.has(key(m))&&ok(m)){seen.add(key(m));list.push(m);return true}}return false};
+  let good=true;
+  if(L.liar){
+   for(let i=0;i<L.k*2&&good;i++)good=find(m=>score(m)===L.k-2);
+   while(good&&list.length<L.n)good=find(m=>score(m)<=L.k-2&&score(m)>=1);
+  }else{
+   /* cada pista es necesaria: alguien solo falla esa */
+   for(const c of clues)if(good)good=find(m=>!test(c,m)&&score(m)===L.k-1);
+   while(good&&list.length<L.n)good=find(m=>score(m)<L.k&&(score(m)>=L.k-2||Math.random()<.2));
+  }
+  if(good)return{lv,clues,mons:shuffle(list),cul,lieAt,out:new Set(),lies:new Set(),bad:new Set(),err:0,done:false};
+ }
+ return makeCase(lv);
+}
+
+/* ---------- dibujo ---------- */
+function mon(m,cls=""){
+ const c=COLS[m.c],[horns,glas,hat,fang,spot,bow]=m.f,o='stroke="#1f1b4d" stroke-width="2.6" stroke-linejoin="round"';
+ const body=["M14 66C14 38 30 28 50 28S86 38 86 66V92Q86 112 66 112H34Q14 112 14 92Z","M20 46Q20 28 50 28T80 46L87 98Q88 112 70 112H30Q12 112 13 98Z","M50 28C76 28 90 46 90 70S78 112 50 112S10 94 10 70S24 28 50 28Z"][m.s];
+ let s=`<svg class="${cls}" viewBox="0 0 100 120" aria-hidden="true">`;
+ if(horns)s+=`<path ${o} fill="#fff1c9" d="M20 44Q4 30 12 8Q20 26 34 32ZM80 44Q96 30 88 8Q80 26 66 32Z"/>`;
+ s+=`<path ${o} fill="${c}" d="M28 110v5h14v-5M58 110v5h14v-5"/><path ${o} fill="${c}" d="${body}"/>`;
+ if(spot)s+=`<g fill="#000" opacity=".28"><circle cx="24" cy="78" r="5.5"/><circle cx="76" cy="90" r="6"/><circle cx="73" cy="44" r="4"/><circle cx="29" cy="97" r="4"/><circle cx="80" cy="70" r="3.5"/></g>`;
+ const ex=m.e===1?[50]:m.e===2?[36,64]:[27,50,73],r=m.e===1?13:m.e===2?10.5:9;
+ for(const x of ex)s+=`<circle ${o} cx="${x}" cy="56" r="${r}" fill="#fff"/><circle cx="${x}" cy="57" r="${r*.46}" fill="#1f1b4d"/><circle cx="${x+2}" cy="54.5" r="${r*.16}" fill="#fff"/>`;
+ if(glas){const g=r+2.6;s+=`<g fill="none" stroke="#111" stroke-width="3.6">${ex.map(x=>`<rect x="${x-g}" y="${56-g}" width="${g*2}" height="${g*2}" rx="4"/>`).join("")}<path d="M${ex[0]-g} 52L11 49M${ex.at(-1)+g} 52L89 49"/>${ex.slice(1).map((x,i)=>`<path d="M${ex[i]+g} 54H${x-g}"/>`).join("")}</g>`}
+ s+=`<path ${o} fill="#5a1230" d="M32 76Q50 79 68 76Q64 92 50 92T32 76Z"/>`;
+ if(fang)s+=`<path fill="#fff" stroke="#1f1b4d" stroke-width="1.6" d="M36 77.5L45 78.4L40.5 90ZM55 78.4L64 77.5L59.5 90Z"/>`;
+ if(hat)s+=`<path ${o} fill="#2b2b55" d="M30 33Q30 9 50 9T70 33Z"/><path ${o} fill="#ff5d8f" d="M27 29h46v9H27z"/><circle ${o} cx="50" cy="8" r="6" fill="#ff5d8f"/>`;
+ if(bow)s+=`<path ${o} fill="#fff" d="M50 102L31 93V112ZM50 102L69 93V112Z"/><circle ${o} cx="50" cy="102" r="5" fill="#fff"/>`;
+ return s+"</svg>";
+}
+const ICON=[
+ '<path d="M8 32Q2 18 7 4Q11 17 19 25ZM32 32Q38 18 33 4Q29 17 21 25Z" fill="#fff1c9" stroke="#1f1b4d" stroke-width="2"/>',
+ '<g fill="none" stroke="#111" stroke-width="3"><rect x="3" y="13" width="14" height="14" rx="4"/><rect x="23" y="13" width="14" height="14" rx="4"/><path d="M17 18h6"/></g>',
+ '<path d="M9 28Q9 9 20 9T31 28Z" fill="#2b2b55"/><path d="M7 26h26v7H7z" fill="#ff5d8f"/><circle cx="20" cy="8" r="4.5" fill="#ff5d8f"/>',
+ '<path d="M4 12Q20 16 36 12Q32 34 20 34T4 12Z" fill="#5a1230"/><path d="M9 13.5l8 1-4 12zM23 14.500l8-1-4 13z" fill="#fff"/>',
+ '<circle cx="20" cy="20" r="17" fill="#c9c4e8"/><g fill="#4a4578"><circle cx="13" cy="14" r="4"/><circle cx="27" cy="19" r="5"/><circle cx="16" cy="28" r="3.5"/></g>',
+ '<path d="M20 20L4 10v20ZM20 20L36 10v20Z" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/><circle cx="20" cy="20" r="4" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/>'];
+const NO='<path d="M6 6L34 34M34 6L6 34" stroke="#f43f5e" stroke-width="5" stroke-linecap="round"/>';
+function picto(p){
+ const v=i=>`<svg viewBox="0 0 40 40">${i}</svg>`,[a,b]=p.a,neg=["cn","fn","en","cx","fx"].includes(p.t);
+ const col=i=>v(`<circle cx="20" cy="20" r="16" fill="${COLS[i]}" stroke="#1f1b4d" stroke-width="2"/>`+(neg?NO:""));
+ const fe=(i,x)=>v(ICON[i]+(x?NO:""));
+ if(p.t[0]==="c")return col(a)+(b!==undefined?col(b):"");
+ if(p.t[0]==="e"){let s="";const x=a===1?[20]:a===2?[12,28]:[7,20,33];for(const c of x)s+=`<circle cx="${c}" cy="20" r="${a===3?6:7.5}" fill="#fff" stroke="#1f1b4d" stroke-width="2"/><circle cx="${c}" cy="20" r="3" fill="#1f1b4d"/>`;return v(s+(neg?NO:""))}
+ return fe(a,neg)+(b!==undefined?fe(b,neg):"");
+}
+
+/* ---------- sonido ---------- */
+let ac=null,src=null,seq=0;const bufs={};
+function actx(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}
+async function load(l,id){const u=`audio/${l}/${id}.mp3`;if(!bufs[u]){const r=await fetch(u);if(!r.ok)throw Error(r.status);const a=await r.arrayBuffer();bufs[u]=await new Promise((ok,ko)=>actx().decodeAudioData(a,ok,ko))}return bufs[u]}
+function hush(){seq++;try{src&&src.stop()}catch(e){}document.querySelectorAll(".suena").forEach(b=>b.classList.remove("suena"))}
+async function say(ids){
+ hush();const me=seq,l=lang;actx();
+ for(const id of ids){
+  try{const b=await load(l,id);if(me!==seq)return;
+   const btn=document.querySelector(`[data-say="${id}"]`);btn&&btn.classList.add("suena");
+   await new Promise(ok=>{src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.onended=ok;src.start()});
+   btn&&btn.classList.remove("suena");
+   if(me!==seq)return;
+  }catch(e){toast(T().noaudio);return}
+ }
+}
+function beep(notes,d=.11){const c=actx();notes.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*d;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.6);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d*1.7)})}
+function toast(m){const d=document.createElement("div");d.className="chip";d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;box-shadow:var(--sombra)";document.body.append(d);setTimeout(()=>d.remove(),3000)}
+const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M15 8.5a5 5 0 010 7M17.500 5.500a9 9 0 010 13" fill="none" stroke="#4527c9" stroke-width="2" stroke-linecap="round"/></svg>';
+const voz=id=>`<button class="voz" data-say="${id}" data-a="say" aria-label="audio">${SPK}</button>`;
+
+/* ---------- pantallas ---------- */
+const langs=()=>`<div class="langs">${[["es","ES"],["en","EN"],["ar","دارجة"]].map(([k,n])=>`<button data-a="lang" data-v="${k}" aria-pressed="${k===lang}">${n}</button>`).join("")}</div>`;
+function render(){
+ document.documentElement.lang=lang==="ar"?"ar":lang;
+ G?renderGame():renderHome();
+}
+function renderHome(){
+ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const demo=[{c:0,e:1,f:[1,0,0,0,0,0],s:2},{c:1,e:2,f:[0,0,1,0,0,0],s:0},{c:5,e:3,f:[0,0,0,1,0,0],s:1},{c:4,e:2,f:[0,1,0,0,0,0],s:2},{c:3,e:1,f:[0,0,0,0,1,1],s:0},{c:2,e:3,f:[1,0,0,1,0,1],s:1}];
+ $("#app").innerHTML=`<div class="barra"><span class="chip">🕵️ ${solved}</span><span class="hueco"></span>${!standalone&&(installEvt||ios)?`<button class="b pri" data-a="install">${T().install}</button>`:""}${langs()}</div>
+ <div class="portada"><img src="iconos/logo-cole.png" alt="CEIP Manuel Siurot"><h1>Detectives Siurot</h1></div>
+ <div class="niveles" ${dir()}>${NIV.map((L,i)=>`<button class="nivel" style="--col:${L.col}" data-a="level" data-v="${i}">${mon(demo[i])}<b>${T().lv[i]}</b><span>${T().n(L.n)}</span></button>`).join("")}</div>`;
+}
+function renderGame(){
+ const L=NIV[G.lv],t=T(),y=scrollY;
+ $("#app").innerHTML=`<div class="barra juego-barra"><button class="b" data-a="back" aria-label="${t.back}">⬅</button><span class="chip nivel-chip" ${dir()}>${t.lv[G.lv]}</span><span class="chip">🕵️ ${solved}</span><span class="hueco"></span>${langs()}<button class="b" data-a="help" aria-label="?">?</button></div>
+ <div class="juego"><section class="panel" ${dir()}>
+  <div class="caso"><div class="fila"><h2>${tx(D.T[G.story])}</h2>${voz("s"+G.story)}</div><p class="historia">${clean(D.SAY["s"+G.story][LI[lang]])}</p></div>
+  ${L.liar?`<div class="aviso"><b>${t.lie}</b>${voz("liar")}</div>`:""}
+  <ol class="pistas">${G.clues.map((p,i)=>`<li class="${G.bad.has(i)?"mal":""} ${G.lies.has(i)?"mentira":""}"><button class="num" ${L.liar?`data-a="lie" data-v="${i}"`:""}>${i+1}</button><div class="txt">${tx(p.x)}${G.lv<2?`<div class="picto">${picto(p)}</div>`:""}</div>${voz(p.id)}</li>`).join("")}</ol>
+  <div class="acciones"><button class="b ok" data-a="catch">${t.catch}</button><button class="b" data-a="hint" aria-label="${t.hint}">💡</button><button class="b" data-a="new" aria-label="${t.new}">🔄</button></div>
+ </section>
+ <section class="sosp">${G.mons.map((m,i)=>`<button class="mon ${G.out.has(i)?"fuera":""}" data-a="mon" data-v="${i}" aria-label="${i+1}" aria-pressed="${G.out.has(i)}">${mon(m)}</button>`).join("")}</section></div>`;
+ sync();fit();scrollTo(0,y);
+}
+function sync(){const b=$("[data-a=catch]");if(b)b.disabled=G.mons.length-G.out.size!==1}
+function fit(){
+ const box=$(".sosp");if(!box)return;
+ const n=G.mons.length,land=matchMedia("(orientation:landscape) and (min-width:600px)").matches;
+ box.style.maxWidth="";
+ if(!land){const w=box.clientWidth;box.style.setProperty("--cols",n<=6?3:n<=9?3:w>600?5:4);return}
+ const W=box.parentElement.clientWidth-$(".panel").offsetWidth-12,H=innerHeight-box.getBoundingClientRect().top-scrollY-14;
+ let best=1,size=0;
+ for(let c=2;c<=8;c++){const r=Math.ceil(n/c),w=Math.min((W-(c-1)*8)/c,(H-(r-1)*8-r*2)/r/1.2);if(w>size){size=w;best=c}}
+ size=Math.max(size,64);
+ box.style.setProperty("--cols",best);box.style.maxWidth=Math.floor(best*size+(best-1)*8)+"px";box.style.width="100%";box.style.margin="0 auto";
+}
+addEventListener("resize",()=>G&&fit());
+
+/* ---------- navegación (botón Atrás) ---------- */
+history.replaceState({d:0},"");
+function openModal(html){const m=$("#modal");m.innerHTML=`<div class="caja" role="dialog">${html}</div>`;if(!m.classList.contains("on")){m.classList.add("on");history.pushState({d:2},"")}}
+function closeModal(){$("#modal").classList.remove("on");$("#modal").innerHTML=""}
+addEventListener("popstate",e=>{const d=e.state&&e.state.d||0;if(d<1)hush();if(d<2)closeModal();if(d<1&&G){G=null;render();scrollTo(0,0)}else if(d===1&&!G)history.back()});
+function newCase(){
+ if(!stories.length)stories=shuffle(D.T.map((_,i)=>i));
+ const lv=G.lv;G=makeCase(lv);G.story=stories.pop();render();scrollTo(0,0);
+ if(lv===0)say(["s"+G.story,...G.clues.map(c=>c.id)]);
+}
+function confetti(){for(let i=0;i<70;i++){const c=document.createElement("i");c.className="confeti";c.style.cssText=`left:${Math.random()*100}vw;background:${pick(COLS)};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.4}s`;document.body.append(c);setTimeout(()=>c.remove(),4200)}}
+function help(){const id="h"+G.lv;openModal(`<div ${dir()}><p>${clean(D.SAY.help[LI[lang]])}</p><p><b>${clean(D.SAY[id][LI[lang]])}</b></p></div><div class="acc">${voz("help")}<button class="b pri" data-a="back">${T().go}</button></div>`);$("#modal [data-say]").dataset.ids="help,"+id}
+function accuse(){
+ const i=G.mons.findIndex((_,i)=>!G.out.has(i));if(i<0)return;
+ const m=G.mons[i];
+ if(m===G.cul){
+  G.done=true;solved++;G.bad.clear();const st=Math.max(1,3-G.err);
+  confetti();beep([523,659,784,1047]);
+  openModal(`<div class="estrellas">${"★".repeat(st)}${"☆".repeat(3-st)}</div>${mon(m,"grande")}<p ${dir()}><b>${clean(D.SAY.win[LI[lang]])}</b></p><div class="acc">${voz("win")}<button class="b ok" data-a="next">${T().new}</button></div>`);
+  say(["win"]);
+ }else{
+  G.err++;G.bad=new Set(G.clues.map((p,k)=>test(p,m)?-1:k).filter(k=>k>=0));
+  renderGame();$(`.mon[data-v="${i}"]`).classList.add("tiembla");beep([300,220],.18);say(["no"]);
+ }
+}
+function install(){
+ if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;if(!G)render()})}
+ else openModal(`<p ${dir()}>${T().ios}</p><button class="b pri" data-a="back">${T().go}</button>`);
+}
+addEventListener("click",e=>{
+ const el=e.target.closest("[data-a]");if(!el||el.disabled)return;
+ const a=el.dataset.a,v=el.dataset.v;
+ if(a==="lang"){hush();lang=v;try{sessionStorage.setItem("lang",v)}catch(e){}render()}
+ else if(a==="level"){G={lv:+v};history.pushState({d:1},"");newCase()}
+ else if(a==="back"){hush();history.back()}
+ else if(a==="say")say(el.dataset.ids?el.dataset.ids.split(","):[el.dataset.say]);
+ else if(a==="mon"){const i=+v;G.out.has(i)?G.out.delete(i):G.out.add(i);el.classList.toggle("fuera");el.setAttribute("aria-pressed",G.out.has(i));beep([G.out.has(i)?330:520],.07);sync()}
+ else if(a==="lie"){G.lies.has(+v)?G.lies.delete(+v):G.lies.add(+v);el.parentElement.classList.toggle("mentira")}
+ else if(a==="hint"){
+  const ci=G.mons.indexOf(G.cul);
+  if(G.out.has(ci))G.out.delete(ci);else{const c=G.mons.map((_,i)=>i).filter(i=>i!==ci&&!G.out.has(i));if(!c.length)return;G.out.add(pick(c))}
+  G.err++;beep([660,880]);renderGame();
+ }
+ else if(a==="catch")accuse();
+ else if(a==="new"){hush();newCase()}
+ else if(a==="next"){hush();history.back();newCase()}
+ else if(a==="help")help();
+ else if(a==="install")install();
+});
+
+/* ---------- PWA y diagnóstico ---------- */
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(!G)render()});
+addEventListener("appinstalled",()=>{installEvt=null;if(!G)render()});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+async function diag(){
+ const files=["manifest.json","sw.js","iconos/icon-192.png","iconos/icon-512.png","iconos/icon-maskable-512.png","iconos/logo-cole.png","fuentes/fredoka-700.woff2","audio/es/win.mp3","audio/en/win.mp3","audio/ar/win.mp3"];
+ const out=[];
+ for(const f of files){try{const r=await fetch(f,{cache:"no-store"});out.push((r.ok?"✅ ":"❌ "+r.status+" ")+f)}catch(e){out.push("❌ "+f)}}
+ let n=0;try{for(const k of await caches.keys())n+=(await(await caches.open(k)).keys()).length}catch(e){}
+ out.push((navigator.serviceWorker&&navigator.serviceWorker.controller?"✅":"⚠️")+" service worker","Archivos guardados sin conexión: "+n,(installEvt?"✅ se puede instalar":"⚠️ sin aviso de instalación (ya instalada o navegador sin él)"));
+ openModal(`<div class="diag">${out.join("<br>")}</div><p></p><button class="b pri" data-a="back">Cerrar</button>`);
+}
+render();
+if(new URLSearchParams(location.search).has("diag"))setTimeout(diag,1200);
+</script>
+</body>
+</html>
